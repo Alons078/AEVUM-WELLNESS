@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Administración AE Wellness</title>
+<title>Administración Aevum Wellness</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap">
 <style>
 /* Layout: recepción cálida de mármol y madera clara; arco con marco dorado (el espejo del local) como pieza central; una sección en tinta oscura (la puerta negra mate) para los tratamientos. */
@@ -264,7 +264,7 @@ td.muted { color: var(--muted); }
 </style></head>
 <body>
 <header class="wrap app-top">
-  <a class="logo" href="index.html" aria-label="AE Wellness, sitio"><b class="gold-text">AE</b><span>WELLNESS</span></a>
+  <a class="logo" href="index.html" aria-label="Aevum Wellness, sitio"><b class="gold-text">AEVUM</b><span>WELLNESS</span></a>
   <nav class="tabs" aria-label="Panel del equipo"><a href="ventas.html">Ventas</a><a href="clientes.html">Clientes</a><a href="admin.html" aria-current="page">Administración</a><a class="out" href="index.html">Ver sitio</a></nav>
 </header>
 <main class="wrap">
@@ -279,15 +279,15 @@ td.muted { color: var(--muted); }
 <section class="block"><h2 class="sub">Equipo</h2><div class="staff" id="staff"></div></section>
 <section class="block"><h2 class="sub">Clientes</h2><div class="tablewrap"><table><thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Última cita</th></tr></thead><tbody id="clients"></tbody></table></div></section>
 </main>
-<footer class="wrap app-foot">AE Wellness · Panel interno</footer>
+<footer class="wrap app-foot">Aevum Wellness · Panel interno</footer>
 <script>/* DATOS DE EJEMPLO. Todo es inventado; se reemplaza por la base de datos real. */
 var AE = (function () {
   var currency = '$';
   var staff = [
-    { id: 's1', name: 'Valeria Montes', role: 'Directora y terapeuta', phone: '555 0101', email: 'valeria@aewellness.example' },
-    { id: 's2', name: 'Camila Rojas', role: 'Masajista', phone: '555 0102', email: 'camila@aewellness.example' },
-    { id: 's3', name: 'Daniela Pardo', role: 'Esteticista corporal', phone: '555 0103', email: 'daniela@aewellness.example' },
-    { id: 's4', name: 'Lucía Herrera', role: 'Recepción', phone: '555 0104', email: 'lucia@aewellness.example' }
+    { id: 's1', name: 'Valeria Montes', role: 'Directora y terapeuta', phone: '555 0101', email: 'valeria@aevumwellness.example' },
+    { id: 's2', name: 'Camila Rojas', role: 'Masajista', phone: '555 0102', email: 'camila@aevumwellness.example' },
+    { id: 's3', name: 'Daniela Pardo', role: 'Esteticista corporal', phone: '555 0103', email: 'daniela@aevumwellness.example' },
+    { id: 's4', name: 'Lucía Herrera', role: 'Recepción', phone: '555 0104', email: 'lucia@aevumwellness.example' }
   ];
   var services = [
     { id: 'v1', name: 'Valoración corporal', price: 20, staff: ['s1', 's3'] },

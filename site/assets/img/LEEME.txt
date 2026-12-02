@@ -1,4 +1,7 @@
-Fotos (jpg): portada se arma con servicio-<nombre>.jpg para las tarjetas y el fondo difuminado.
-En cada subpágina: <nombre>-1.jpg, <nombre>-2.jpg, <nombre>-3.jpg. Poster del video: <nombre>-poster.jpg
-Videos (mp4) en assets/video/<nombre>.mp4. Ejemplo de <nombre>: cavitacion, masaje-relajante.
-Si falta un archivo, se muestra un marcador elegante.
+Las imagenes actuales son de ejemplo. Para usar fotos reales, sube un jpg con el MISMO nombre y reemplaza:
+  servicio-<nombre>.jpg  tarjeta de la portada y fondo difuminado (vertical, ej. 900x1200)
+  <nombre>-1.jpg, -2.jpg, -3.jpg  fotos de cada subpagina (horizontal, ej. 1200x900)
+  galeria-1.jpg ... galeria-6.jpg  galeria de la portada
+Video de cada servicio: assets/video/<nombre>.mp4
+<nombre>: valoracion, masaje-relajante, masaje-descontracturante, drenaje-linfatico, ritual-cuencos,
+  cavitacion, radiofrecuencia, laser-corporal, maderoterapia, electroestimulacion, programa-moldeado
