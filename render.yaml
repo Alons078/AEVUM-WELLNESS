@@ -1,0 +1,25 @@
+# Blueprint de Render: servidor Flask + base de datos Postgres.
+services:
+  - type: web
+    name: aevum-wellness
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 1 --threads 8 -b 0.0.0.0:$PORT app:app
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aevum-wellness-db
+          property: connectionString
+      - key: ADMIN_TOKEN        # clave de la dueña para /agenda.html; Render la genera
+        generateValue: true
+      - key: WA_NUMBER          # WhatsApp del centro, solo dígitos con país, p. ej. 51999888777
+        sync: false
+      - key: TZ_NEGOCIO
+        value: America/Lima
+databases:
+  - name: aevum-wellness-db
+    plan: free
