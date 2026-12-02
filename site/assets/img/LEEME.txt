@@ -1,0 +1,4 @@
+Fotos (jpg): portada se arma con servicio-<nombre>.jpg para las tarjetas y el fondo difuminado.
+En cada subpágina: <nombre>-1.jpg, <nombre>-2.jpg, <nombre>-3.jpg. Poster del video: <nombre>-poster.jpg
+Videos (mp4) en assets/video/<nombre>.mp4. Ejemplo de <nombre>: cavitacion, masaje-relajante.
+Si falta un archivo, se muestra un marcador elegante.

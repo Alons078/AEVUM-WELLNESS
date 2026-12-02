@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi cita · Aevum Wellness</title><meta name="description" content="Consulta tu cita con el código de reserva, sin contraseña.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<header class="wrap top">
+  <a class="logo" href="index.html" aria-label="Aevum Wellness, inicio"><b class="gold-text">AE</b><span>WELLNESS</span></a>
+  <nav class="nav" aria-label="Principal">
+    <a href="index.html#servicios">Servicios</a><a href="index.html#horarios">Horarios</a><a href="seguimiento.html">Mi cita</a>
+    <a class="btn" href="index.html#reservas">Reservar</a>
+  </nav>
+</header>
+
+<main>
+<section class="stage sub"><div class="bleed" aria-hidden="true"><i class="base"></i></div>
+  <div class="wrap"><div class="hero-sub">
+    <p class="crumb"><a href="index.html">Inicio</a> · Seguimiento</p>
+    <h1>Consulta tu cita</h1>
+    <p class="sub-lead">Escribe el código que recibiste al reservar. Verás tu servicio, la fecha, la hora y si está confirmada.</p>
+  </div></div>
+</section>
+<section class="wrap sec" style="padding-top:48px">
+  <div class="track">
+    <form id="t-form" novalidate>
+      <div class="field"><label for="t-code">Código de reserva</label>
+      <input id="t-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AE-7K3P-9QWM" maxlength="14"></div>
+      <button class="btn" type="submit">Ver mi cita</button>
+      <p class="hint" id="t-demo" hidden></p>
+    </form>
+    <div id="t-out" aria-live="polite"></div>
+    <p class="hint" style="margin-top:28px">Por tu privacidad esta página solo muestra el servicio, la fecha, la hora y el estado. Nunca muestra teléfono ni correo. ¿Necesitas cambiar tu cita? Escríbenos por WhatsApp con tu código.</p>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>© 2026 Aevum Wellness</span><span>Masajes · Reducción de grasa · Bienestar</span><span><a href="seguimiento.html">Consultar mi cita</a> · <a href="agenda.html">Agenda del equipo</a></span></footer>
+<script src="assets/config.js"></script><script src="assets/ae.js"></script>
+<script>
+(function(){
+var form=document.getElementById('t-form'),inp=document.getElementById('t-code'),out=document.getElementById('t-out');
+if(AE.DEMO){var d=document.getElementById('t-demo');d.textContent='Modo de prueba. Código de ejemplo: AE-DEMO-2026. Las reservas nuevas se guardan solo en este navegador.';d.hidden=false;}
+var ST={pendiente:['wait','Pendiente de confirmar','Recibimos tu solicitud. Te confirmamos por WhatsApp.'],confirmada:['ok','Confirmada','Tu cita está confirmada. Te esperamos.'],cancelada:['no','Cancelada','Esta cita fue cancelada. Escríbenos si quieres reprogramarla.']};
+var tries=0,wait=0;
+function run(raw){
+  var code=AE.normalize(raw)||String(raw||'').toUpperCase().trim();
+  if(!code){out.innerHTML='<p class="err" role="alert">Escribe tu código de reserva.</p>';return;}
+  if(Date.now()<wait){out.innerHTML='<p class="err" role="alert">Demasiados intentos. Espera unos segundos e inténtalo de nuevo.</p>';return;}
+  AE.lookup(code).then(function(r){
+    if(!r){tries++;if(tries>=5){wait=Date.now()+30000;tries=0;}
+      out.innerHTML='<p class="err" role="alert">No encontramos una cita con ese código. Revisa que esté completo (por ejemplo AE-7K3P-9QWM).</p>';return;}
+    tries=0;var s=ST[r.estado]||ST.pendiente;
+    out.innerHTML='<div class="res"><dl><div><dt>Servicio</dt><dd>'+AE.esc(r.serv)+'</dd></div><div><dt>Día</dt><dd>'+AE.esc(AE.fmtDate(r.fecha))+'</dd></div><div><dt>Hora</dt><dd>'+AE.esc(r.hora)+'</dd></div><div><dt>Estado</dt><dd><span class="pill '+s[0]+'">'+s[1]+'</span><br><span class="hint" style="font-family:var(--font-body);font-size:15px">'+s[2]+'</span></dd></div></dl></div>';
+  }).catch(function(){out.innerHTML='<p class="err" role="alert">No pudimos consultar ahora. Inténtalo de nuevo en un momento.</p>';});
+}
+form.addEventListener('submit',function(e){e.preventDefault();run(inp.value);});
+var c=new URLSearchParams(location.search).get('c');if(c){inp.value=c;run(c);}
+})();
+</script>
+</body></html>

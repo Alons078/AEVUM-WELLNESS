@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agenda · Aevum Wellness</title><meta name="description" content="Agenda de reservas para la dueña y el equipo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<meta name="robots" content="noindex"><header class="wrap top">
+  <a class="logo" href="index.html" aria-label="Aevum Wellness, inicio"><b class="gold-text">AE</b><span>WELLNESS</span></a>
+  <nav class="nav" aria-label="Principal">
+    <a href="index.html#servicios">Servicios</a><a href="index.html#horarios">Horarios</a><a href="seguimiento.html">Mi cita</a>
+    <a class="btn" href="index.html#reservas">Reservar</a>
+  </nav>
+</header>
+
+<main class="wrap sec" style="padding-top:40px;max-width:980px">
+  <p class="eyebrow">Equipo</p><h1 style="font-size:clamp(2.4rem,5vw,3.6rem);margin-bottom:24px">Agenda de reservas</h1>
+  <form id="a-form" class="book" style="grid-template-columns:1fr auto;align-items:end" novalidate>
+    <div class="field"><label for="a-tok">Clave del equipo</label><input id="a-tok" type="password" autocomplete="current-password"></div>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+  <p class="hint err" id="a-err" role="alert" hidden></p>
+  <div id="a-list" style="margin-top:28px"></div>
+</main>
+<script>
+(function(){
+var tok=sessionStorage.getItem('ae.tok')||'',list=document.getElementById('a-list'),err=document.getElementById('a-err');
+function h(){return {'Authorization':'Bearer '+tok,'Content-Type':'application/json'};}
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+function load(){
+  err.hidden=true;
+  fetch('/api/admin/reservas',{headers:h()}).then(function(r){
+    if(r.status===401){sessionStorage.removeItem('ae.tok');throw new Error('Clave incorrecta.');}
+    if(!r.ok)throw new Error('No se pudo cargar la agenda.');return r.json();
+  }).then(function(rows){
+    sessionStorage.setItem('ae.tok',tok);
+    if(!rows.length){list.innerHTML='<p class="hint">No hay reservas próximas.</p>';return;}
+    list.innerHTML=rows.map(function(r){
+      var wa='https://wa.me/'+r.tel.replace(/\D/g,'');
+      return '<div class="ag-row"><div><b style="font-family:var(--font-display);font-size:22px">'+esc(new Date(r.fecha+'T12:00:00').toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}))+'</b></div><div style="font-variant-numeric:tabular-nums">'+esc(r.hora)+'</div>'+
+        '<div>'+esc(r.nombre)+' · '+esc(r.serv)+'<small><a href="'+wa+'" target="_blank" rel="noopener">'+esc(r.tel)+'</a> · '+esc(r.code)+(r.nota?' · “'+esc(r.nota)+'”':'')+'</small></div>'+
+        '<div class="ag-act"><span class="pill '+({confirmada:'ok',cancelada:'no'}[r.estado]||'wait')+'">'+esc(r.estado)+'</span>'+
+        ['confirmada','cancelada','pendiente'].filter(function(e){return e!==r.estado;}).map(function(e){return '<button data-c="'+esc(r.code)+'" data-e="'+e+'">'+e+'</button>';}).join('')+'</div></div>';
+    }).join('');
+  }).catch(function(e){list.innerHTML='';err.textContent=e.message;err.hidden=false;});
+}
+document.getElementById('a-form').addEventListener('submit',function(e){e.preventDefault();tok=document.getElementById('a-tok').value.trim();load();});
+list.addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(!b)return;
+  fetch('/api/admin/reservas/'+encodeURIComponent(b.dataset.c),{method:'PATCH',headers:h(),body:JSON.stringify({estado:b.dataset.e})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);load();});}).catch(function(x){err.textContent=x.message;err.hidden=false;});});
+if(tok)load();
+})();
+</script>
+</body></html>

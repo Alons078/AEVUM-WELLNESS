@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Masaje relajante · Aevum Wellness</title><meta name="description" content="Movimientos lentos y envolventes con aceites tibios.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body>
+<header class="wrap top">
+  <a class="logo" href="../index.html" aria-label="Aevum Wellness, inicio"><b class="gold-text">AE</b><span>WELLNESS</span></a>
+  <nav class="nav" aria-label="Principal">
+    <a href="../index.html#servicios">Servicios</a><a href="../index.html#horarios">Horarios</a><a href="../seguimiento.html">Mi cita</a>
+    <a class="btn" href="../index.html#reservas">Reservar</a>
+  </nav>
+</header>
+
+<main>
+<section class="stage sub" style="--p1:url(../assets/img/servicio-masaje-relajante.jpg)">
+  <div class="bleed" aria-hidden="true"><i class="base"></i><i class="show" style="background-image:var(--p1)"></i></div>
+  <div class="wrap"><div class="hero-sub">
+    <p class="crumb"><a href="../index.html#servicios">Masajes</a> · Cuerpo completo</p>
+    <h1>Masaje relajante</h1>
+    <p class="sub-lead">Movimientos lentos y envolventes con aceites tibios.</p>
+    <div class="actions"><a class="btn" href="#reservar">Reservar ahora</a><a class="btn ghost" href="../index.html#servicios">Ver otros servicios</a></div>
+  </div></div>
+</section>
+<section class="wrap sec" style="padding-top:56px">
+  <dl class="facts">
+    <div><dt>Duración</dt><dd>60 min</dd></div><div><dt>Zonas</dt><dd>Cuerpo completo</dd></div><div><dt>Atención</dt><dd>Solo con cita</dd></div>
+  </dl>
+  <div class="two">
+    <div><p class="eyebrow">En qué consiste</p><h2>Masaje relajante</h2><p style="color:var(--muted);margin:0">Movimientos lentos y envolventes con aceites tibios para bajar el ritmo y dormir mejor. Ajustamos presión y ritmo a lo que tu cuerpo pide ese día.</p></div>
+    <div><p class="eyebrow">Cómo se hace</p><ol class="proc"><li>Escucha inicial: dónde sientes carga</li><li>Aceites tibios y presión suave a media</li><li>Cabina privada y música tranquila</li><li>Tiempo final para volver con calma</li></ol></div>
+  </div>
+  <div style="margin-top:72px"><p class="eyebrow">Fotos y video</p>
+    <div class="media">
+      <div class="mph vid"><video controls preload="none" playsinline poster="../assets/img/masaje-relajante-poster.jpg"><source src="../assets/video/masaje-relajante.mp4" type="video/mp4"></video><span class="mph-lab">Video de masaje relajante</span></div>
+      <div class="mph" style="--im:url(../assets/img/masaje-relajante-1.jpg)"><span class="mph-lab">Foto 1</span></div><div class="mph" style="--im:url(../assets/img/masaje-relajante-2.jpg)"><span class="mph-lab">Foto 2</span></div><div class="mph" style="--im:url(../assets/img/masaje-relajante-3.jpg)"><span class="mph-lab">Foto 3</span></div>
+    </div></div>
+  <div class="two" style="margin-top:72px">
+    <div><p class="eyebrow">Es para ti si</p><ul><li>Sientes estrés o cansancio acumulado</li><li>Duermes con dificultad</li><li>Quieres una pausa de una hora para ti</li></ul></div>
+    <div><p class="eyebrow">Otros servicios</p><div class="others"><a href="masaje-descontracturante.html">Masaje descontracturante</a><a href="drenaje-linfatico.html">Drenaje linfático</a><a href="ritual-cuencos.html">Ritual con cuencos</a><a href="../index.html#servicios">Ver todos</a></div></div>
+  </div>
+  
+  <div class="reserve" id="reservar">
+    <div><p class="eyebrow">Reserva</p><h2>Elige tu día y tu hora</h2><p style="color:var(--muted)">Al terminar recibes un código para ver el estado de tu cita, sin contraseña ni cuenta.</p></div>
+    <div id="wizard"></div>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>© 2026 Aevum Wellness</span><span>Masajes · Reducción de grasa · Bienestar</span><span><a href="../seguimiento.html">Consultar mi cita</a> · <a href="../agenda.html">Agenda del equipo</a></span></footer>
+<script src="../assets/config.js"></script><script src="../assets/ae.js"></script><script>AE.wizard(document.getElementById("wizard"),{serv:"masaje-relajante"});</script>
+</body></html>
