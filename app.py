@@ -4,7 +4,7 @@ Sirve el sitio (carpeta site/) y la API:
   POST  /api/reservas              crea una reserva y devuelve el código
   GET   /api/reservas/<código>     seguimiento público: solo servicio, fecha, hora y estado
   GET   /api/disponibilidad?fecha= horas ocupadas de un día
-  GET   /api/admin/reservas        (token) lista completa para la dueña y el equipo
+  GET   /api/admin/reservas        (token) lista completa; ?desde=&hasta= (AAAA-MM-DD) para pasadas o rangos
   PATCH /api/admin/reservas/<cod>  (token) cambia el estado
 """
 import os, re, secrets, threading, time
@@ -197,7 +197,8 @@ def disponibilidad():
         return err("Fecha no válida.")
     with engine.begin() as c:
         rows = c.execute(text("SELECT hora FROM reservas WHERE fecha=:f AND estado<>'cancelada'"), dict(f=fecha)).all()
-    return jsonify({"ocupadas": [r.hora for r in rows]})
+    ocupadas = [r.hora for r in rows]
+    return jsonify({"ocupadas": ocupadas, "libres": [h for h in slots(fecha) if h not in ocupadas]})
 
 # ---------- API de la dueña y el equipo ----------
 def admin_ok():
@@ -213,9 +214,10 @@ def admin_lista():
     if not admin_ok():
         return err("No autorizado.", 401)
     desde = request.args.get("desde") or datetime.now(TZ).date().isoformat()
+    hasta = request.args.get("hasta") or "9999-12-31"
     with engine.begin() as c:
         rows = c.execute(text("SELECT code,nombre,tel,serv,fecha,hora,nota,estado,creada FROM reservas "
-                              "WHERE fecha>=:d ORDER BY fecha,hora"), dict(d=desde)).mappings().all()
+                              "WHERE fecha>=:d AND fecha<=:h ORDER BY fecha,hora"), dict(d=desde, h=hasta)).mappings().all()
     return jsonify([dict(r) for r in rows])
 
 @app.patch("/api/admin/reservas/<code>")

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa 3D</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+html,body,#m{margin:0;height:100%;background:#0b0e14}
+#bar{position:absolute;top:8px;left:8px;right:56px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#bar>*{pointer-events:auto;font:16px sans-serif;border:0;border-radius:20px;padding:9px 14px;background:rgba(20,16,8,.85);color:#ffdf9a;cursor:pointer}
+#q{width:min(260px,46vw);cursor:text;outline:1px solid #8a5a12}
+#msg{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;max-width:90%;padding:8px 14px;border-radius:14px;background:rgba(20,16,8,.88);color:#ffdf9a;font:15px sans-serif;display:none}
+.pin{width:22px;height:22px;border-radius:50%;background:#ff4d4d;border:3px solid #fff;box-shadow:0 0 0 0 #ff4d4d;animation:p 1.4s infinite}
+@keyframes p{70%{box-shadow:0 0 0 22px #ff4d4d00}100%{box-shadow:0 0 0 0 #ff4d4d00}}
+</style></head><body>
+<div id="m"></div>
+<div id="bar"><button id="sat">🛰️ Satélite</button><button id="rot">🔄 Girar</button><input id="q" placeholder="Buscar lugar…"></div>
+<div id="msg"></div>
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search);
+function aviso(t,ms){const e=$("msg");e.textContent=t;e.style.display="block";clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.style.display="none",ms||4000)}
+if(typeof maplibregl==="undefined"||typeof pmtiles==="undefined"){document.body.insertAdjacentHTML("beforeend",'<p style="color:#fff;font:18px sans-serif;padding:20px">Faltan las librerías del mapa. Ejecuta instalar_mapa3d.py en la PC de Héctor.</p>')}
+else arrancar();
+async function arrancar(){
+  let idx=[];try{idx=await (await fetch("/_mapas/indice.json",{cache:"no-store"})).json()}catch(e){}
+  const nom=P.get("mapa");const info=idx.find(e=>e.nombre===nom)||idx[0];
+  if(!info){aviso("No hay mapas descargados.",60000);return}
+  const proto=new pmtiles.Protocol();maplibregl.addProtocol("pmtiles",proto.tile);
+  const f=["Noto Sans Regular"];
+  const en=(...k)=>["in",["get","kind"],["literal",k]];
+  const B=[ // capas del mapa de colores (ids "b-")
+   {id:"b-tierra",type:"background",paint:{"background-color":"#efe9dc"}},
+   {id:"b-uso",type:"fill",source:"m","source-layer":"landuse",paint:{"fill-color":["case",en("park","garden","playground","golf_course","nature_reserve","grassland","meadow","pitch","recreation_ground","village_green"),"#bfe3a8",en("forest","wood"),"#9fd093",en("cemetery"),"#cfe3c4",en("hospital"),"#f4d4d4",en("school","university","college"),"#f3e4b9",en("industrial","military","railway"),"#ddd8d2",en("aerodrome","runway"),"#e3e0f0","rgba(0,0,0,0)"]}},
+   {id:"b-cober",type:"fill",source:"m","source-layer":"landcover",paint:{"fill-color":["case",en("forest"),"#9fd093",en("grassland","scrub","farmland"),"#c9e6b0",en("barren"),"#efe0b5","rgba(0,0,0,0)"]}},
+   {id:"b-nat",type:"fill",source:"m","source-layer":"natural",paint:{"fill-color":["case",en("beach","sand"),"#f5e8b5",en("forest","wood"),"#9fd093",en("grassland","scrub"),"#c9e6b0","rgba(0,0,0,0)"]}},
+   {id:"b-agua",type:"fill",source:"m","source-layer":"water",paint:{"fill-color":"#79c2ee"}},
+   {id:"b-via0",type:"line",source:"m","source-layer":"roads",filter:["!=",["get","kind"],"path"],paint:{"line-color":"#c9b99a","line-width":["interpolate",["exponential",1.6],["zoom"],10,.6,15,["match",["get","kind"],"highway",9,"major_road",7,"medium_road",5,3],19,["match",["get","kind"],"highway",60,"major_road",44,"medium_road",32,22]]},layout:{"line-cap":"round","line-join":"round"}},
+   {id:"b-via",type:"line",source:"m","source-layer":"roads",filter:["!=",["get","kind"],"path"],paint:{"line-color":["match",["get","kind"],"highway","#f7b955","major_road","#ffd98a","medium_road","#fff4cf","#ffffff"],"line-width":["interpolate",["exponential",1.6],["zoom"],10,.4,15,["match",["get","kind"],"highway",7,"major_road",5.5,"medium_road",3.8,2.2],19,["match",["get","kind"],"highway",52,"major_road",38,"medium_road",26,16]]},layout:{"line-cap":"round","line-join":"round"}},
+   {id:"b-senda",type:"line",source:"m","source-layer":"roads",minzoom:14,filter:["==",["get","kind"],"path"],paint:{"line-color":"#d6a77a","line-width":1.2,"line-dasharray":[2,2]}}
+  ];
+  const T=[ // etiquetas
+   {id:"t-via",type:"symbol",source:"m","source-layer":"roads",minzoom:14,filter:["has","name"],layout:{"symbol-placement":"line","text-field":["get","name"],"text-font":f,"text-size":12},paint:{"text-color":"#5a4a30","text-halo-color":"#fff","text-halo-width":1.6}},
+   {id:"t-lugar",type:"symbol",source:"m","source-layer":"places",layout:{"text-field":["get","name"],"text-font":f,"text-size":["interpolate",["linear"],["zoom"],8,12,15,17]},paint:{"text-color":"#3a2a10","text-halo-color":"#fff","text-halo-width":2}},
+   {id:"t-poi",type:"symbol",source:"m","source-layer":"pois",minzoom:15.5,filter:["has","name"],layout:{"text-field":["get","name"],"text-font":f,"text-size":12,"text-anchor":"top","text-offset":[0,.4]},paint:{"text-color":"#7a2e2e","text-halo-color":"#fff","text-halo-width":1.6}}
+  ];
+  const ED={id:"edif",type:"fill-extrusion",source:"m","source-layer":"buildings",paint:{
+    "fill-extrusion-color":["interpolate",["linear"],["coalesce",["get","height"],10],0,"#dccdb4",20,"#e8b48a",60,"#d98b8b",150,"#a98bd0",300,"#6f7fd6"],
+    "fill-extrusion-height":["coalesce",["get","height"],10],"fill-extrusion-base":["coalesce",["get","min_height"],0],"fill-extrusion-opacity":.93,"fill-extrusion-vertical-gradient":true}};
+  const SAT={id:"sat",type:"raster",source:"s",layout:{visibility:"none"}};
+  const map=new maplibregl.Map({container:"m",center:[info.lon,info.lat],zoom:11,pitch:0,bearing:0,maxPitch:80,
+    style:{version:8,glyphs:location.origin+"/mapa-3d/fonts/{fontstack}/{range}.pbf",
+      sources:{m:{type:"vector",url:"pmtiles://"+location.origin+"/_mapas/"+info.archivo,attribution:"© OpenStreetMap · Protomaps"},
+               s:{type:"raster",tiles:[location.origin+"/_sat/{z}/{x}/{y}"],tileSize:256,maxzoom:19,attribution:"Esri World Imagery"}},
+      layers:[...B,SAT,ED,...T]}});
+  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+  map.addControl(new maplibregl.ScaleControl(),"bottom-left");
+  map.on("load",()=>{map.flyTo({center:[info.lon,info.lat],zoom:14.3,pitch:62,bearing:-25,duration:4500,essential:true});
+    if(P.get("ir"))setTimeout(()=>ir(P.get("ir")),1500)});
+  // satélite
+  let sat=false;
+  $("sat").onclick=()=>{sat=!sat;
+    for(const l of B)if(l.id!=="b-tierra")map.setLayoutProperty(l.id,"visibility",sat?"none":"visible");
+    map.setLayoutProperty("sat","visibility",sat?"visible":"none");
+    map.setPaintProperty("edif","fill-extrusion-opacity",sat?.78:.93);
+    $("sat").textContent=sat?"🗺️ Mapa":"🛰️ Satélite";
+    if(sat)aviso("Satélite necesita internet; las zonas ya vistas quedan guardadas.",5000)};
+  // girar
+  let gira=false,raf=0;
+  function paso(){if(!gira)return;map.setBearing(map.getBearing()+.12);raf=requestAnimationFrame(paso)}
+  $("rot").onclick=()=>{gira=!gira;$("rot").style.outline=gira?"1px solid #ffc25a":"";if(gira)paso()};
+  ["mousedown","touchstart","wheel"].forEach(e=>map.getCanvas().addEventListener(e,()=>{gira=false;$("rot").style.outline=""},{passive:true}));
+  // ir a un lugar
+  let pin=null;
+  async function ir(q,auto){
+    q=(q||"").trim();if(!q)return;if(!auto)aviso("Buscando «"+q+"»…",20000);
+    try{
+      const c=map.getCenter();
+      const r=await fetch("/_geo?q="+encodeURIComponent(q)+"&lat="+c.lat+"&lon="+c.lng+"&ref="+encodeURIComponent(info.lugar||"")+(auto?"&estricto=1":""));
+      const j=await r.json();
+      if(!r.ok||j.error){if(auto){parent.postMessage({tipo:"noencontrado",q:q},"*");return}aviso(j.error||"No encontré ese lugar.",6000);return}
+      gira=false;
+      map.flyTo({center:[j.lon,j.lat],zoom:17.2,pitch:65,bearing:map.getBearing()+35,duration:5000,essential:true});
+      if(pin)pin.remove();const el=document.createElement("div");el.className="pin";
+      pin=new maplibregl.Marker({element:el}).setLngLat([j.lon,j.lat]).addTo(map);
+      aviso("📍 "+j.nombre,7000);
+    }catch(e){if(auto){parent.postMessage({tipo:"noencontrado",q:q},"*");return}aviso("No pude buscar (¿sin internet?).",6000)}
+  }
+  $("q").addEventListener("keydown",e=>{if(e.key==="Enter")ir($("q").value)});
+  addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.tipo==="ir")ir(e.data.q,e.data.auto)});
+}
+</script></body></html>
